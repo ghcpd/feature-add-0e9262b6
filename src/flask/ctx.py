@@ -420,7 +420,7 @@ class AppContext:
         live session and the current request.  They may inspect or
         mutate session data (e.g. to enforce a timeout policy).
         """
-        session = self.session
+        session = self._get_session()
         for validator in self.app._session_validators:
             validator(session, self._request)
 
