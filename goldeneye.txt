@@ -1,0 +1,2237 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `cf346f7f-64d5-4b45-8064-882f10fa66cb`  
+> - **Started:** 4/13/2026, 5:46:03 AM  
+> - **Duration:** 2m 18s  
+> - **Exported:** 4/13/2026, 5:48:21 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_518a1881.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### 💬 Copilot
+
+I’m opening the task instructions and inspecting the repo now.
+
+---
+
+<sub>⏱️ 8s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_518a1881.txt.**
+
+/tmp/prompt_518a1881.txt
+
+<details>
+<summary>66 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant code and tests, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/flask
+7. - Local repo: /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo  (read & edit files here)
+8. - Docker container: bugbash-22c40b6c  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest Flask version, every single response from my app now includes a `Vary: Cookie` header, even on completely static or public pages that have nothing to do with sessions or login.
+12. 
+13. I first noticed this because my CDN cache hit rate dropped dramatically overnight. After some investigation I found that every response—regardless of whether the endpoint touches the session or not—is coming back with `Vary: Cookie`. Previously, only routes that actually read or wrote session data would include that header.
+14. 
+15. Here's a minimal example:
+16. 
+17. ```python
+18. from flask import Flask
+19. app = Flask(__name__)
+20. app.secret_key = 'dev'
+21. 
+22. @app.get('/hello')
+23. def hello():
+24.     return 'Hello World'
+25. ```
+26. 
+27. If I run this and `curl -v http://localhost:5000/hello`, the response headers include `Vary: Cookie`. In the previous version, this route would NOT have a `Vary` header at all since it never accesses the session.
+28. 
+29. This is a real problem for caching. `Vary: Cookie` tells proxies and CDNs that the response might differ based on the cookie, which effectively disables caching for every page, even fully public ones.
+30. 
+31. I'm on Python 3.10, running on Ubuntu 22.04. I've tried with both the development server and gunicorn—same result. I thought maybe it was a WSGI middleware issue or something with my proxy config but I've stripped it down to the bare minimum Flask app shown above and the problem persists.
+32. 
+33. Could this be related to some new session security feature? I noticed some mentions of session validation in the changelog but I'm not sure if that's connected. Maybe there's a new default configuration I need to opt out of?
+34. 
+35. ## Setup (if needed)
+36. ```bash
+37. docker exec bugbash-22c40b6c bash -c "cd /repo && pip install -e ."
+38. ```
+39. 
+40. ## Testing
+41. Files are bind-mounted — edits in /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo are immediately visible
+42. in the container. No sync step is needed.
+43. ```bash
+44. docker exec bugbash-22c40b6c bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs"
+45. ```
+46. 
+47. ## Workflow
+48. 1. **Explore**: Read and explore the local repo at /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo.
+49. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+50. 3. **Write a Verification Test**: Write a small focused test that reproduces the bug.
+51.    - The test should FAIL on the current code and PASS after your fix.
+52.    - Run the test to confirm it fails.
+53. 4. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo.
+54. 5. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+55.    docker exec bugbash-22c40b6c bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs"
+56. 6. **Iterate** until all tests pass.
+57. 7. **Remove Your Verification Test**: Revert ALL test changes.
+58.    Use `git checkout -- <test_file>` in /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo to revert each test file.
+59. 8. **Final Patch**: Run `cd /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo && git diff` to output the final patch
+60.    (bug fix only, no test additions).
+61. 
+62. IMPORTANT:
+63. - Only modify files necessary to fix the bug.
+64. - The verification test is for development only — remove it before the final patch.
+65. - Ensure ALL existing tests still pass.
+66.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 9s</sub>
+
+### ✅ `bash`
+
+**Inspect repo state**
+
+$ git --no-pager status --short && printf '\n---\n' && find . -maxdepth 2 -type f | sed 's#^./##' | sort | head -200
+
+<details>
+<summary>81 lines</summary>
+
+```
+?? final_prompt.txt
+
+---
+.devcontainer/devcontainer.json
+.devcontainer/on-create-command.sh
+.editorconfig
+.git/COMMIT_EDITMSG
+.git/HEAD
+.git/config
+.git/description
+.git/index
+.github/copilot-instructions.md
+.gitignore
+.pre-commit-config.yaml
+.pytest_cache/.gitignore
+.pytest_cache/CACHEDIR.TAG
+.pytest_cache/README.md
+.readthedocs.yaml
+CHANGES.rst
+Dockerfile
+LICENSE.txt
+README.md
+case_metadata.json
+docs/Makefile
+docs/api.rst
+docs/appcontext.rst
+docs/async-await.rst
+docs/blueprints.rst
+docs/changes.rst
+docs/cli.rst
+docs/conf.py
+docs/config.rst
+docs/contributing.rst
+docs/debugging.rst
+docs/design.rst
+docs/errorhandling.rst
+docs/extensiondev.rst
+docs/extensions.rst
+docs/gevent.rst
+docs/index.rst
+docs/installation.rst
+docs/license.rst
+docs/lifecycle.rst
+docs/logging.rst
+docs/make.bat
+docs/quickstart.rst
+docs/reqcontext.rst
+docs/server.rst
+docs/shell.rst
+docs/signals.rst
+docs/templating.rst
+docs/testing.rst
+docs/views.rst
+docs/web-security.rst
+final_prompt.txt
+pyproject.toml
+test_synthetic_2.py
+tests/conftest.py
+tests/test_appctx.py
+tests/test_async.py
+tests/test_basic.py
+tests/test_blueprints.py
+tests/test_cli.py
+tests/test_config.py
+tests/test_converters.py
+tests/test_helpers.py
+tests/test_instance_config.py
+tests/test_json.py
+tests/test_json_tag.py
+tests/test_logging.py
+tests/test_regression.py
+tests/test_reqctx.py
+tests/test_request.py
+tests/test_session_interface.py
+tests/test_signals.py
+tests/test_subclassing.py
+tests/test_templating.py
+tests/test_testing.py
+tests/test_user_error_handler.py
+tests/test_views.py
+uv.lock
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### 💬 Copilot
+
+I found the regression area; I’m tracing how session access marks responses for caching now.
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Vary: Cookie|vary.*cookie|add_vary|accessed|modified",
+  "path": "/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>34 lines</summary>
+
+```
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/templating.py:31:        # RequestContext.session, which sets session.accessed.
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py:296:        The session is loaded the first time it is accessed, rather than when
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py:399:        :exc:`RuntimeError`. Accessing this sets :attr:`.SessionMixin.accessed`.
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py:402:        session.accessed = True
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/cli.py:480:    # accessed early during a factory function.
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/wrappers.py:154:        reconstruct the same URL or a modified URL.
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/debughelpers.py:69:                " was accessed without one."
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sansio/scaffold.py:106:        #: This data structure is internal. It should not be modified
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sansio/scaffold.py:121:        #: This data structure is internal. It should not be modified
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sansio/scaffold.py:136:        #: This data structure is internal. It should not be modified
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sansio/scaffold.py:150:        #: This data structure is internal. It should not be modified
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sansio/scaffold.py:165:        #: This data structure is internal. It should not be modified
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sansio/scaffold.py:180:        #: This data structure is internal. It should not be modified
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sansio/scaffold.py:195:        #: This data structure is internal. It should not be modified
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sansio/scaffold.py:211:        #: This data structure is internal. It should not be modified
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/helpers.py:424:    last_modified: datetime | int | float | None = None,
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/helpers.py:460:    :param last_modified: The last modified time to send for the file,
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/helpers.py:537:            last_modified=last_modified,
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:44:    modified = True
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:46:    accessed = False
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:47:    """Indicates if the session was accessed, even if it was not modified. This
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:48:    is set when the session object is accessed through the request context,
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:60:    This session backend will set the :attr:`modified` and
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:61:    :attr:`accessed` attributes. It cannot reliably track whether a
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:71:    modified = False
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:78:            self.modified = True
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:236:        has been modified, the cookie is set. If the session is permanent and
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:245:        return session.modified or (
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:348:        # Add a "Vary: Cookie" header if the session was accessed at all.
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:349:        if session.accessed:
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:352:        # If the session is modified to be empty, remove the cookie.
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:355:            if session.modified:
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sansio/app.py:471:        accessed. Changing :attr:`jinja_options` after that will have no
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sansio/app.py:582:            accessed in :meth:`~flask.Blueprint.record` callbacks.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "session_vary_cookie|session_accessed|Vary",
+  "path": "/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>8 lines</summary>
+
+```
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py:234:def test_session_accessed(app: flask.Flask, client: FlaskClient) -> None:
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py:539:def test_session_vary_cookie(app, client):
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py:584:            # The 'Vary' key should exist in the headers only once.
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py:585:            assert len(rv.headers.get_all("Vary")) == 1
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py:586:            assert rv.headers["Vary"] == header_value
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py:588:            assert "Vary" not in rv.headers
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py:612:    assert rv.headers["Vary"] == "Cookie"
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py:614:    assert rv.headers["Vary"] == "Cookie"
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py.**
+
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py
+
+<details>
+<summary>386 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import collections.abc as c
+4. import hashlib
+5. import typing as t
+6. from collections.abc import MutableMapping
+7. from datetime import datetime
+8. from datetime import timezone
+9. 
+10. from itsdangerous import BadSignature
+11. from itsdangerous import URLSafeTimedSerializer
+12. from werkzeug.datastructures import CallbackDict
+13. 
+14. from .json.tag import TaggedJSONSerializer
+15. 
+16. if t.TYPE_CHECKING:  # pragma: no cover
+17.     import typing_extensions as te
+18. 
+19.     from .app import Flask
+20.     from .wrappers import Request
+21.     from .wrappers import Response
+22. 
+23. 
+24. class SessionMixin(MutableMapping[str, t.Any]):
+25.     """Expands a basic dictionary with session attributes."""
+26. 
+27.     @property
+28.     def permanent(self) -> bool:
+29.         """This reflects the ``'_permanent'`` key in the dict."""
+30.         return self.get("_permanent", False)  # type: ignore[no-any-return]
+31. 
+32.     @permanent.setter
+33.     def permanent(self, value: bool) -> None:
+34.         self["_permanent"] = bool(value)
+35. 
+36.     #: Some implementations can detect whether a session is newly
+37.     #: created, but that is not guaranteed. Use with caution. The mixin
+38.     # default is hard-coded ``False``.
+39.     new = False
+40. 
+41.     #: Some implementations can detect changes to the session and set
+42.     #: this when that happens. The mixin default is hard coded to
+43.     #: ``True``.
+44.     modified = True
+45. 
+46.     accessed = False
+47.     """Indicates if the session was accessed, even if it was not modified. This
+48.     is set when the session object is accessed through the request context,
+49.     including the global :data:`.session` proxy. A ``Vary: cookie`` header will
+50.     be added if this is ``True``.
+51. 
+52.     .. versionchanged:: 3.1.3
+53.         This is tracked by the request context.
+54.     """
+55. 
+56. 
+57. class SecureCookieSession(CallbackDict[str, t.Any], SessionMixin):
+58.     """Base class for sessions based on signed cookies.
+59. 
+60.     This session backend will set the :attr:`modified` and
+61.     :attr:`accessed` attributes. It cannot reliably track whether a
+62.     session is new (vs. empty), so :attr:`new` remains hard coded to
+63.     ``False``.
+64.     """
+65. 
+66.     #: When data is changed, this is set to ``True``. Only the session
+67.     #: dictionary itself is tracked; if the session contains mutable
+68.     #: data (for example a nested dict) then this must be set to
+69.     #: ``True`` manually when modifying that data. The session cookie
+70.     #: will only be written to the response if this is ``True``.
+71.     modified = False
+72. 
+73.     def __init__(
+74.         self,
+75.         initial: c.Mapping[str, t.Any] | None = None,
+76.     ) -> None:
+77.         def on_update(self: te.Self) -> None:
+78.             self.modified = True
+79. 
+80.         super().__init__(initial, on_update)
+81. 
+82. 
+83. class NullSession(SecureCookieSession):
+84.     """Class used to generate nicer error messages if sessions are not
+85.     available.  Will still allow read-only access to the empty session
+86.     but fail on setting.
+87.     """
+88. 
+89.     def _fail(self, *args: t.Any, **kwargs: t.Any) -> t.NoReturn:
+90.         raise RuntimeError(
+91.             "The session is unavailable because no secret "
+92.             "key was set.  Set the secret_key on the "
+93.             "application to something unique and secret."
+94.         )
+95. 
+96.     __setitem__ = __delitem__ = clear = pop = popitem = update = setdefault = _fail
+97.     del _fail
+98. 
+99. 
+100. class SessionInterface:
+101.     """The basic interface you have to implement in order to replace the
+102.     default session interface which uses werkzeug's securecookie
+103.     implementation.  The only methods you have to implement are
+104.     :meth:`open_session` and :meth:`save_session`, the others have
+105.     useful defaults which you don't need to change.
+106. 
+107.     The session object returned by the :meth:`open_session` method has to
+108.     provide a dictionary like interface plus the properties and methods
+109.     from the :class:`SessionMixin`.  We recommend just subclassing a dict
+110.     and adding that mixin::
+111. 
+112.         class Session(dict, SessionMixin):
+113.             pass
+114. 
+115.     If :meth:`open_session` returns ``None`` Flask will call into
+116.     :meth:`make_null_session` to create a session that acts as replacement
+117.     if the session support cannot work because some requirement is not
+118.     fulfilled.  The default :class:`NullSession` class that is created
+119.     will complain that the secret key was not set.
+120. 
+121.     To replace the session interface on an application all you have to do
+122.     is to assign :attr:`flask.Flask.session_interface`::
+123. 
+124.         app = Flask(__name__)
+125.         app.session_interface = MySessionInterface()
+126. 
+127.     Multiple requests with the same session may be sent and handled
+128.     concurrently. When implementing a new session interface, consider
+129.     whether reads or writes to the backing store must be synchronized.
+130.     There is no guarantee on the order in which the session for each
+131.     request is opened or saved, it will occur in the order that requests
+132.     begin and end processing.
+133. 
+134.     .. versionadded:: 0.8
+135.     """
+136. 
+137.     #: :meth:`make_null_session` will look here for the class that should
+138.     #: be created when a null session is requested.  Likewise the
+139.     #: :meth:`is_null_session` method will perform a typecheck against
+140.     #: this type.
+141.     null_session_class = NullSession
+142. 
+143.     #: A flag that indicates if the session interface is pickle based.
+144.     #: This can be used by Flask extensions to make a decision in regards
+145.     #: to how to deal with the session object.
+146.     #:
+147.     #: .. versionadded:: 0.10
+148.     pickle_based = False
+149. 
+150.     def make_null_session(self, app: Flask) -> NullSession:
+151.         """Creates a null session which acts as a replacement object if the
+152.         real session support could not be loaded due to a configuration
+153.         error.  This mainly aids the user experience because the job of the
+154.         null session is to still support lookup without complaining but
+155.         modifications are answered with a helpful error message of what
+156.         failed.
+157. 
+158.         This creates an instance of :attr:`null_session_class` by default.
+159.         """
+160.         return self.null_session_class()
+161. 
+162.     def is_null_session(self, obj: object) -> bool:
+163.         """Checks if a given object is a null session.  Null sessions are
+164.         not asked to be saved.
+165. 
+166.         This checks if the object is an instance of :attr:`null_session_class`
+167.         by default.
+168.         """
+169.         return isinstance(obj, self.null_session_class)
+170. 
+171.     def get_cookie_name(self, app: Flask) -> str:
+172.         """The name of the session cookie. Uses``app.config["SESSION_COOKIE_NAME"]``."""
+173.         return app.config["SESSION_COOKIE_NAME"]  # type: ignore[no-any-return]
+174. 
+175.     def get_cookie_domain(self, app: Flask) -> str | None:
+176.         """The value of the ``Domain`` parameter on the session cookie. If not set,
+177.         browsers will only send the cookie to the exact domain it was set from.
+178.         Otherwise, they will send it to any subdomain of the given value as well.
+179. 
+180.         Uses the :data:`SESSION_COOKIE_DOMAIN` config.
+181. 
+182.         .. versionchanged:: 2.3
+183.             Not set by default, does not fall back to ``SERVER_NAME``.
+184.         """
+185.         return app.config["SESSION_COOKIE_DOMAIN"]  # type: ignore[no-any-return]
+186. 
+187.     def get_cookie_path(self, app: Flask) -> str:
+188.         """Returns the path for which the cookie should be valid.  The
+189.         default implementation uses the value from the ``SESSION_COOKIE_PATH``
+190.         config var if it's set, and falls back to ``APPLICATION_ROOT`` or
+191.         uses ``/`` if it's ``None``.
+192.         """
+193.         return app.config["SESSION_COOKIE_PATH"] or app.config["APPLICATION_ROOT"]  # type: ignore[no-any-return]
+194. 
+195.     def get_cookie_httponly(self, app: Flask) -> bool:
+196.         """Returns True if the session cookie should be httponly.  This
+197.         currently just returns the value of the ``SESSION_COOKIE_HTTPONLY``
+198.         config var.
+199.         """
+200.         return app.config["SESSION_COOKIE_HTTPONLY"]  # type: ignore[no-any-return]
+201. 
+202.     def get_cookie_secure(self, app: Flask) -> bool:
+203.         """Returns True if the cookie should be secure.  This currently
+204.         just returns the value of the ``SESSION_COOKIE_SECURE`` setting.
+205.         """
+206.         return app.config["SESSION_COOKIE_SECURE"]  # type: ignore[no-any-return]
+207. 
+208.     def get_cookie_samesite(self, app: Flask) -> str | None:
+209.         """Return ``'Strict'`` or ``'Lax'`` if the cookie should use the
+210.         ``SameSite`` attribute. This currently just returns the value of
+211.         the :data:`SESSION_COOKIE_SAMESITE` setting.
+212.         """
+213.         return app.config["SESSION_COOKIE_SAMESITE"]  # type: ignore[no-any-return]
+214. 
+215.     def get_cookie_partitioned(self, app: Flask) -> bool:
+216.         """Returns True if the cookie should be partitioned. By default, uses
+217.         the value of :data:`SESSION_COOKIE_PARTITIONED`.
+218. 
+219.         .. versionadded:: 3.1
+220.         """
+221.         return app.config["SESSION_COOKIE_PARTITIONED"]  # type: ignore[no-any-return]
+222. 
+223.     def get_expiration_time(self, app: Flask, session: SessionMixin) -> datetime | None:
+224.         """A helper method that returns an expiration date for the session
+225.         or ``None`` if the session is linked to the browser session.  The
+226.         default implementation returns now + the permanent session
+227.         lifetime configured on the application.
+228.         """
+229.         if session.permanent:
+230.             return datetime.now(timezone.utc) + app.permanent_session_lifetime
+231.         return None
+232. 
+233.     def should_set_cookie(self, app: Flask, session: SessionMixin) -> bool:
+234.         """Used by session backends to determine if a ``Set-Cookie`` header
+235.         should be set for this session cookie for this response. If the session
+236.         has been modified, the cookie is set. If the session is permanent and
+237.         the ``SESSION_REFRESH_EACH_REQUEST`` config is true, the cookie is
+238.         always set.
+239. 
+240.         This check is usually skipped if the session was deleted.
+241. 
+242.         .. versionadded:: 0.11
+243.         """
+244. 
+245.         return session.modified or (
+246.             session.permanent and app.config["SESSION_REFRESH_EACH_REQUEST"]
+247.         )
+248. 
+249.     def open_session(self, app: Flask, request: Request) -> SessionMixin | None:
+250.         """This is called at the beginning of each request, after
+251.         pushing the request context, before matching the URL.
+252. 
+253.         This must return an object which implements a dictionary-like
+254.         interface as well as the :class:`SessionMixin` interface.
+255. 
+256.         This will return ``None`` to indicate that loading failed in
+257.         some way that is not immediately an error. The request
+258.         context will fall back to using :meth:`make_null_session`
+259.         in this case.
+260.         """
+261.         raise NotImplementedError()
+262. 
+263.     def save_session(
+264.         self, app: Flask, session: SessionMixin, response: Response
+265.     ) -> None:
+266.         """This is called at the end of each request, after generating
+267.         a response, before removing the request context. It is skipped
+268.         if :meth:`is_null_session` returns ``True``.
+269.         """
+270.         raise NotImplementedError()
+271. 
+272. 
+273. session_json_serializer = TaggedJSONSerializer()
+274. 
+275. 
+276. def _lazy_sha1(string: bytes = b"") -> t.Any:
+277.     """Don't access ``hashlib.sha1`` until runtime. FIPS builds may not include
+278.     SHA-1, in which case the import and use as a default would fail before the
+279.     developer can configure something else.
+280.     """
+281.     return hashlib.sha1(string)
+282. 
+283. 
+284. class SecureCookieSessionInterface(SessionInterface):
+285.     """The default session interface that stores sessions in signed cookies
+286.     through the :mod:`itsdangerous` module.
+287.     """
+288. 
+289.     #: the salt that should be applied on top of the secret key for the
+290.     #: signing of cookie based sessions.
+291.     salt = "cookie-session"
+292.     #: the hash function to use for the signature.  The default is sha1
+293.     digest_method = staticmethod(_lazy_sha1)
+294.     #: the name of the itsdangerous supported key derivation.  The default
+295.     #: is hmac.
+296.     key_derivation = "hmac"
+297.     #: A python serializer for the payload.  The default is a compact
+298.     #: JSON derived serializer with support for some extra Python types
+299.     #: such as datetime objects or tuples.
+300.     serializer = session_json_serializer
+301.     session_class = SecureCookieSession
+302. 
+303.     def get_signing_serializer(self, app: Flask) -> URLSafeTimedSerializer | None:
+304.         if not app.secret_key:
+305.             return None
+306. 
+307.         keys: list[str | bytes] = []
+308. 
+309.         if fallbacks := app.config["SECRET_KEY_FALLBACKS"]:
+310.             keys.extend(fallbacks)
+311. 
+312.         keys.append(app.secret_key)  # itsdangerous expects current key at top
+313.         return URLSafeTimedSerializer(
+314.             keys,  # type: ignore[arg-type]
+315.             salt=self.salt,
+316.             serializer=self.serializer,
+317.             signer_kwargs={
+318.                 "key_derivation": self.key_derivation,
+319.                 "digest_method": self.digest_method,
+320.             },
+321.         )
+322. 
+323.     def open_session(self, app: Flask, request: Request) -> SecureCookieSession | None:
+324.         s = self.get_signing_serializer(app)
+325.         if s is None:
+326.             return None
+327.         val = request.cookies.get(self.get_cookie_name(app))
+328.         if not val:
+329.             return self.session_class()
+330.         max_age = int(app.permanent_session_lifetime.total_seconds())
+331.         try:
+332.             data = s.loads(val, max_age=max_age)
+333.             return self.session_class(data)
+334.         except BadSignature:
+335.             return self.session_class()
+336. 
+337.     def save_session(
+338.         self, app: Flask, session: SessionMixin, response: Response
+339.     ) -> None:
+340.         name = self.get_cookie_name(app)
+341.         domain = self.get_cookie_domain(app)
+342.         path = self.get_cookie_path(app)
+343.         secure = self.get_cookie_secure(app)
+344.         partitioned = self.get_cookie_partitioned(app)
+345.         samesite = self.get_cookie_samesite(app)
+346.         httponly = self.get_cookie_httponly(app)
+347. 
+348.         # Add a "Vary: Cookie" header if the session was accessed at all.
+349.         if session.accessed:
+350.             response.vary.add("Cookie")
+351. 
+352.         # If the session is modified to be empty, remove the cookie.
+353.         # If the session is empty, return without setting the cookie.
+354.         if not session:
+355.             if session.modified:
+356.                 response.delete_cookie(
+357.                     name,
+358.                     domain=domain,
+359.                     path=path,
+360.                     secure=secure,
+361.                     partitioned=partitioned,
+362.                     samesite=samesite,
+363.                     httponly=httponly,
+364.                 )
+365.                 response.vary.add("Cookie")
+366. 
+367.             return
+368. 
+369.         if not self.should_set_cookie(app, session):
+370.             return
+371. 
+372.         expires = self.get_expiration_time(app, session)
+373.         val = self.get_signing_serializer(app).dumps(dict(session))  # type: ignore[union-attr]
+374.         response.set_cookie(
+375.             name,
+376.             val,
+377.             expires=expires,
+378.             httponly=httponly,
+379.             domain=domain,
+380.             path=path,
+381.             secure=secure,
+382.             partitioned=partitioned,
+383.             samesite=samesite,
+384.         )
+385.         response.vary.add("Cookie")
+386.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 19s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py.**
+
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py
+
+```
+File too large to read at once (52.9 KB). Consider using the grep tool to search within the file, or view with view_range to read specific sections.
+```
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py (lines 260-430)
+
+<details>
+<summary>171 lines</summary>
+
+```
+260. class AppContext:
+261.     """An app context contains information about an app, and about the request
+262.     when handling a request. A context is pushed at the beginning of each
+263.     request and CLI command, and popped at the end. The context is referred to
+264.     as a "request context" if it has request information, and an "app context"
+265.     if not.
+266. 
+267.     Do not use this class directly. Use :meth:`.Flask.app_context` to create an
+268.     app context if needed during setup, and :meth:`.Flask.test_request_context`
+269.     to create a request context if needed during tests.
+270. 
+271.     When the context is popped, it will evaluate all the teardown functions
+272.     registered with :meth:`~flask.Flask.teardown_request` (if handling a
+273.     request) then :meth:`.Flask.teardown_appcontext`.
+274. 
+275.     When using the interactive debugger, the context will be restored so
+276.     ``request`` is still accessible. Similarly, the test client can preserve the
+277.     context after the request ends. However, teardown functions may already have
+278.     closed some resources such as database connections, and will run again when
+279.     the restored context is popped.
+280. 
+281.     :param app: The application this context represents.
+282.     :param request: The request data this context represents.
+283.     :param session: The session data this context represents. If not given,
+284.         loaded from the request on first access.
+285. 
+286.     .. versionchanged:: 3.2
+287.         Merged with ``RequestContext``. The ``RequestContext`` alias will be
+288.         removed in Flask 4.0.
+289. 
+290.     .. versionchanged:: 3.2
+291.         A combined app and request context is pushed for every request and CLI
+292.         command, rather than trying to detect if an app context is already
+293.         pushed.
+294. 
+295.     .. versionchanged:: 3.2
+296.         The session is loaded the first time it is accessed, rather than when
+297.         the context is pushed.
+298.     """
+299. 
+300.     def __init__(
+301.         self,
+302.         app: Flask,
+303.         *,
+304.         request: Request | None = None,
+305.         session: SessionMixin | None = None,
+306.     ) -> None:
+307.         self.app = app
+308.         """The application represented by this context. Accessed through
+309.         :data:`.current_app`.
+310.         """
+311. 
+312.         self.g: _AppCtxGlobals = app.app_ctx_globals_class()
+313.         """The global data for this context. Accessed through :data:`.g`."""
+314. 
+315.         self.url_adapter: MapAdapter | None = None
+316.         """The URL adapter bound to the request, or the app if not in a request.
+317.         May be ``None`` if binding failed.
+318.         """
+319. 
+320.         self._request: Request | None = request
+321.         self._session: SessionMixin | None = session
+322.         self._flashes: list[tuple[str, str]] | None = None
+323.         self._after_request_functions: list[ft.AfterRequestCallable[t.Any]] = []
+324. 
+325.         try:
+326.             self.url_adapter = app.create_url_adapter(self._request)
+327.         except HTTPException as e:
+328.             if self._request is not None:
+329.                 self._request.routing_exception = e
+330. 
+331.         self._cv_token: contextvars.Token[AppContext] | None = None
+332.         """The previous state to restore when popping."""
+333. 
+334.         self._push_count: int = 0
+335.         """Track nested pushes of this context. Cleanup will only run once the
+336.         original push has been popped.
+337.         """
+338. 
+339.     @classmethod
+340.     def from_environ(cls, app: Flask, environ: WSGIEnvironment, /) -> te.Self:
+341.         """Create an app context with request data from the given WSGI environ.
+342. 
+343.         :param app: The application this context represents.
+344.         :param environ: The request data this context represents.
+345.         """
+346.         request = app.request_class(environ)
+347.         request.json_module = app.json
+348.         return cls(app, request=request)
+349. 
+350.     @property
+351.     def has_request(self) -> bool:
+352.         """True if this context was created with request data."""
+353.         return self._request is not None
+354. 
+355.     def copy(self) -> te.Self:
+356.         """Create a new context with the same data objects as this context. See
+357.         :func:`.copy_current_request_context`.
+358. 
+359.         .. versionchanged:: 1.1
+360.             The current session data is used instead of reloading the original data.
+361. 
+362.         .. versionadded:: 0.10
+363.         """
+364.         return self.__class__(
+365.             self.app,
+366.             request=self._request,
+367.             session=self._session,
+368.         )
+369. 
+370.     @property
+371.     def request(self) -> Request:
+372.         """The request object associated with this context. Accessed through
+373.         :data:`.request`. Only available in request contexts, otherwise raises
+374.         :exc:`RuntimeError`.
+375.         """
+376.         if self._request is None:
+377.             raise RuntimeError("There is no request in this context.")
+378. 
+379.         return self._request
+380. 
+381.     def _get_session(self) -> SessionMixin:
+382.         """Open the session if it is not already open for this request context."""
+383.         if self._request is None:
+384.             raise RuntimeError("There is no request in this context.")
+385. 
+386.         if self._session is None:
+387.             si = self.app.session_interface
+388.             self._session = si.open_session(self.app, self.request)
+389. 
+390.             if self._session is None:
+391.                 self._session = si.make_null_session(self.app)
+392. 
+393.         return self._session
+394. 
+395.     @property
+396.     def session(self) -> SessionMixin:
+397.         """The session object associated with this context. Accessed through
+398.         :data:`.session`. Only available in request contexts, otherwise raises
+399.         :exc:`RuntimeError`. Accessing this sets :attr:`.SessionMixin.accessed`.
+400.         """
+401.         session = self._get_session()
+402.         session.accessed = True
+403.         return session
+404. 
+405.     def match_request(self) -> None:
+406.         """Apply routing to the current request, storing either the matched
+407.         endpoint and args, or a routing exception.
+408.         """
+409.         try:
+410.             result = self.url_adapter.match(return_rule=True)  # type: ignore[union-attr]
+411.         except HTTPException as e:
+412.             self._request.routing_exception = e  # type: ignore[union-attr]
+413.         else:
+414.             self._request.url_rule, self._request.view_args = result  # type: ignore[union-attr]
+415. 
+416.     def _open_and_validate_session(self) -> None:
+417.         """Open the session and run any registered session validators.
+418. 
+419.         Validators are invoked in registration order and receive the
+420.         live session and the current request.  They may inspect or
+421.         mutate session data (e.g. to enforce a timeout policy).
+422.         """
+423.         session = self.session
+424.         for validator in self.app._session_validators:
+425.             validator(session, self._request)
+426. 
+427.     def push(self) -> None:
+428.         """Push this context so that it is the active context. If this is a
+429.         request context, calls :meth:`match_request` to perform routing with
+430.         the context active.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py.**
+
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py (lines 220-640)
+
+<details>
+<summary>421 lines</summary>
+
+```
+220.     )
+221. 
+222.     @app.endpoint("bar")
+223.     def bar():
+224.         return "bar"
+225. 
+226.     @app.endpoint("index")
+227.     def index():
+228.         return "index"
+229. 
+230.     assert client.get("/foo/").data == b"index"
+231.     assert client.get("/foo/bar").data == b"bar"
+232. 
+233. 
+234. def test_session_accessed(app: flask.Flask, client: FlaskClient) -> None:
+235.     @app.post("/")
+236.     def do_set():
+237.         flask.session["value"] = flask.request.form["value"]
+238.         return "value set"
+239. 
+240.     @app.get("/")
+241.     def do_get():
+242.         return flask.session.get("value", "None")
+243. 
+244.     @app.get("/nothing")
+245.     def do_nothing() -> str:
+246.         return ""
+247. 
+248.     with client:
+249.         rv = client.get("/nothing")
+250.         assert "cookie" not in rv.vary
+251.         assert not app_ctx._session.accessed
+252.         assert not app_ctx._session.modified
+253. 
+254.     with client:
+255.         rv = client.post(data={"value": "42"})
+256.         assert rv.text == "value set"
+257.         assert "cookie" in rv.vary
+258.         assert app_ctx._session.accessed
+259.         assert app_ctx._session.modified
+260. 
+261.     with client:
+262.         rv = client.get()
+263.         assert rv.text == "42"
+264.         assert "cookie" in rv.vary
+265.         assert app_ctx._session.accessed
+266.         assert not app_ctx._session.modified
+267. 
+268.     with client:
+269.         rv = client.get("/nothing")
+270.         assert rv.text == ""
+271.         assert "cookie" not in rv.vary
+272.         assert not app_ctx._session.accessed
+273.         assert not app_ctx._session.modified
+274. 
+275. 
+276. def test_session_path(app, client):
+277.     app.config.update(APPLICATION_ROOT="/foo")
+278. 
+279.     @app.route("/")
+280.     def index():
+281.         flask.session["testing"] = 42
+282.         return "Hello World"
+283. 
+284.     rv = client.get("/", "http://example.com:8080/foo")
+285.     assert "path=/foo" in rv.headers["set-cookie"].lower()
+286. 
+287. 
+288. def test_session_using_application_root(app, client):
+289.     class PrefixPathMiddleware:
+290.         def __init__(self, app, prefix):
+291.             self.app = app
+292.             self.prefix = prefix
+293. 
+294.         def __call__(self, environ, start_response):
+295.             environ["SCRIPT_NAME"] = self.prefix
+296.             return self.app(environ, start_response)
+297. 
+298.     app.wsgi_app = PrefixPathMiddleware(app.wsgi_app, "/bar")
+299.     app.config.update(APPLICATION_ROOT="/bar")
+300. 
+301.     @app.route("/")
+302.     def index():
+303.         flask.session["testing"] = 42
+304.         return "Hello World"
+305. 
+306.     rv = client.get("/", "http://example.com:8080/")
+307.     assert "path=/bar" in rv.headers["set-cookie"].lower()
+308. 
+309. 
+310. def test_session_using_session_settings(app, client):
+311.     app.config.update(
+312.         SERVER_NAME="www.example.com:8080",
+313.         APPLICATION_ROOT="/test",
+314.         SESSION_COOKIE_DOMAIN=".example.com",
+315.         SESSION_COOKIE_HTTPONLY=False,
+316.         SESSION_COOKIE_SECURE=True,
+317.         SESSION_COOKIE_PARTITIONED=True,
+318.         SESSION_COOKIE_SAMESITE="Lax",
+319.         SESSION_COOKIE_PATH="/",
+320.     )
+321. 
+322.     @app.route("/")
+323.     def index():
+324.         flask.session["testing"] = 42
+325.         return "Hello World"
+326. 
+327.     @app.route("/clear")
+328.     def clear():
+329.         flask.session.pop("testing", None)
+330.         return "Goodbye World"
+331. 
+332.     rv = client.get("/", "http://www.example.com:8080/test/")
+333.     cookie = rv.headers["set-cookie"].lower()
+334.     # or condition for Werkzeug < 2.3
+335.     assert "domain=example.com" in cookie or "domain=.example.com" in cookie
+336.     assert "path=/" in cookie
+337.     assert "secure" in cookie
+338.     assert "httponly" not in cookie
+339.     assert "samesite" in cookie
+340.     assert "partitioned" in cookie
+341. 
+342.     rv = client.get("/clear", "http://www.example.com:8080/test/")
+343.     cookie = rv.headers["set-cookie"].lower()
+344.     assert "session=;" in cookie
+345.     # or condition for Werkzeug < 2.3
+346.     assert "domain=example.com" in cookie or "domain=.example.com" in cookie
+347.     assert "path=/" in cookie
+348.     assert "secure" in cookie
+349.     assert "samesite" in cookie
+350.     assert "partitioned" in cookie
+351. 
+352. 
+353. def test_session_using_samesite_attribute(app, client):
+354.     @app.route("/")
+355.     def index():
+356.         flask.session["testing"] = 42
+357.         return "Hello World"
+358. 
+359.     app.config.update(SESSION_COOKIE_SAMESITE="invalid")
+360. 
+361.     with pytest.raises(ValueError):
+362.         client.get("/")
+363. 
+364.     app.config.update(SESSION_COOKIE_SAMESITE=None)
+365.     rv = client.get("/")
+366.     cookie = rv.headers["set-cookie"].lower()
+367.     assert "samesite" not in cookie
+368. 
+369.     app.config.update(SESSION_COOKIE_SAMESITE="Strict")
+370.     rv = client.get("/")
+371.     cookie = rv.headers["set-cookie"].lower()
+372.     assert "samesite=strict" in cookie
+373. 
+374.     app.config.update(SESSION_COOKIE_SAMESITE="Lax")
+375.     rv = client.get("/")
+376.     cookie = rv.headers["set-cookie"].lower()
+377.     assert "samesite=lax" in cookie
+378. 
+379. 
+380. def test_missing_session(app):
+381.     app.secret_key = None
+382. 
+383.     def expect_exception(f, *args, **kwargs):
+384.         e = pytest.raises(RuntimeError, f, *args, **kwargs)
+385.         assert e.value.args and "session is unavailable" in e.value.args[0]
+386. 
+387.     with app.test_request_context():
+388.         assert flask.session.get("missing_key") is None
+389.         expect_exception(flask.session.__setitem__, "foo", 42)
+390.         expect_exception(flask.session.pop, "foo")
+391. 
+392. 
+393. def test_session_secret_key_fallbacks(app, client) -> None:
+394.     @app.post("/")
+395.     def set_session() -> str:
+396.         flask.session["a"] = 1
+397.         return ""
+398. 
+399.     @app.get("/")
+400.     def get_session() -> dict[str, t.Any]:
+401.         return dict(flask.session)
+402. 
+403.     # Set session with initial secret key, and two valid expiring keys
+404.     app.secret_key, app.config["SECRET_KEY_FALLBACKS"] = (
+405.         "0 key",
+406.         ["-1 key", "-2 key"],
+407.     )
+408.     client.post()
+409.     assert client.get().json == {"a": 1}
+410.     # Change secret key, session can't be loaded and appears empty
+411.     app.secret_key = "? key"
+412.     assert client.get().json == {}
+413.     # Rotate the valid keys, session can be loaded
+414.     app.secret_key, app.config["SECRET_KEY_FALLBACKS"] = (
+415.         "+1 key",
+416.         ["0 key", "-1 key"],
+417.     )
+418.     assert client.get().json == {"a": 1}
+419. 
+420. 
+421. def test_session_expiration(app, client):
+422.     permanent = True
+423. 
+424.     @app.route("/")
+425.     def index():
+426.         flask.session["test"] = 42
+427.         flask.session.permanent = permanent
+428.         return ""
+429. 
+430.     @app.route("/test")
+431.     def test():
+432.         return str(flask.session.permanent)
+433. 
+434.     rv = client.get("/")
+435.     assert "set-cookie" in rv.headers
+436.     match = re.search(r"(?i)\bexpires=([^;]+)", rv.headers["set-cookie"])
+437.     expires = parse_date(match.group())
+438.     expected = datetime.now(timezone.utc) + app.permanent_session_lifetime
+439.     assert expires.year == expected.year
+440.     assert expires.month == expected.month
+441.     assert expires.day == expected.day
+442. 
+443.     rv = client.get("/test")
+444.     assert rv.data == b"True"
+445. 
+446.     permanent = False
+447.     rv = client.get("/")
+448.     assert "set-cookie" in rv.headers
+449.     match = re.search(r"\bexpires=([^;]+)", rv.headers["set-cookie"])
+450.     assert match is None
+451. 
+452. 
+453. def test_session_stored_last(app, client):
+454.     @app.after_request
+455.     def modify_session(response):
+456.         flask.session["foo"] = 42
+457.         return response
+458. 
+459.     @app.route("/")
+460.     def dump_session_contents():
+461.         return repr(flask.session.get("foo"))
+462. 
+463.     assert client.get("/").data == b"None"
+464.     assert client.get("/").data == b"42"
+465. 
+466. 
+467. def test_session_special_types(app, client):
+468.     now = datetime.now(timezone.utc).replace(microsecond=0)
+469.     the_uuid = uuid.uuid4()
+470. 
+471.     @app.route("/")
+472.     def dump_session_contents():
+473.         flask.session["t"] = (1, 2, 3)
+474.         flask.session["b"] = b"\xff"
+475.         flask.session["m"] = Markup("<html>")
+476.         flask.session["u"] = the_uuid
+477.         flask.session["d"] = now
+478.         flask.session["t_tag"] = {" t": "not-a-tuple"}
+479.         flask.session["di_t_tag"] = {" t__": "not-a-tuple"}
+480.         flask.session["di_tag"] = {" di": "not-a-dict"}
+481.         return "", 204
+482. 
+483.     with client:
+484.         client.get("/")
+485.         s = flask.session
+486.         assert s["t"] == (1, 2, 3)
+487.         assert type(s["b"]) is bytes  # noqa: E721
+488.         assert s["b"] == b"\xff"
+489.         assert type(s["m"]) is Markup  # noqa: E721
+490.         assert s["m"] == Markup("<html>")
+491.         assert s["u"] == the_uuid
+492.         assert s["d"] == now
+493.         assert s["t_tag"] == {" t": "not-a-tuple"}
+494.         assert s["di_t_tag"] == {" t__": "not-a-tuple"}
+495.         assert s["di_tag"] == {" di": "not-a-dict"}
+496. 
+497. 
+498. def test_session_cookie_setting(app):
+499.     is_permanent = True
+500. 
+501.     @app.route("/bump")
+502.     def bump():
+503.         rv = flask.session["foo"] = flask.session.get("foo", 0) + 1
+504.         flask.session.permanent = is_permanent
+505.         return str(rv)
+506. 
+507.     @app.route("/read")
+508.     def read():
+509.         return str(flask.session.get("foo", 0))
+510. 
+511.     def run_test(expect_header):
+512.         with app.test_client() as c:
+513.             assert c.get("/bump").data == b"1"
+514.             assert c.get("/bump").data == b"2"
+515.             assert c.get("/bump").data == b"3"
+516. 
+517.             rv = c.get("/read")
+518.             set_cookie = rv.headers.get("set-cookie")
+519.             assert (set_cookie is not None) == expect_header
+520.             assert rv.data == b"3"
+521. 
+522.     is_permanent = True
+523.     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
+524.     run_test(expect_header=True)
+525. 
+526.     is_permanent = True
+527.     app.config["SESSION_REFRESH_EACH_REQUEST"] = False
+528.     run_test(expect_header=False)
+529. 
+530.     is_permanent = False
+531.     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
+532.     run_test(expect_header=False)
+533. 
+534.     is_permanent = False
+535.     app.config["SESSION_REFRESH_EACH_REQUEST"] = False
+536.     run_test(expect_header=False)
+537. 
+538. 
+539. def test_session_vary_cookie(app, client):
+540.     @app.route("/set")
+541.     def set_session():
+542.         flask.session["test"] = "test"
+543.         return ""
+544. 
+545.     @app.route("/get")
+546.     def get():
+547.         return flask.session.get("test")
+548. 
+549.     @app.route("/getitem")
+550.     def getitem():
+551.         return flask.session["test"]
+552. 
+553.     @app.route("/setdefault")
+554.     def setdefault():
+555.         return flask.session.setdefault("test", "default")
+556. 
+557.     @app.route("/clear")
+558.     def clear():
+559.         flask.session.clear()
+560.         return ""
+561. 
+562.     @app.route("/vary-cookie-header-set")
+563.     def vary_cookie_header_set():
+564.         response = flask.Response()
+565.         response.vary.add("Cookie")
+566.         flask.session["test"] = "test"
+567.         return response
+568. 
+569.     @app.route("/vary-header-set")
+570.     def vary_header_set():
+571.         response = flask.Response()
+572.         response.vary.update(("Accept-Encoding", "Accept-Language"))
+573.         flask.session["test"] = "test"
+574.         return response
+575. 
+576.     @app.route("/no-vary-header")
+577.     def no_vary_header():
+578.         return ""
+579. 
+580.     def expect(path, header_value="Cookie"):
+581.         rv = client.get(path)
+582. 
+583.         if header_value:
+584.             # The 'Vary' key should exist in the headers only once.
+585.             assert len(rv.headers.get_all("Vary")) == 1
+586.             assert rv.headers["Vary"] == header_value
+587.         else:
+588.             assert "Vary" not in rv.headers
+589. 
+590.     expect("/set")
+591.     expect("/get")
+592.     expect("/getitem")
+593.     expect("/setdefault")
+594.     expect("/clear")
+595.     expect("/vary-cookie-header-set")
+596.     expect("/vary-header-set", "Accept-Encoding, Accept-Language, Cookie")
+597.     expect("/no-vary-header", None)
+598. 
+599. 
+600. def test_session_refresh_vary(app, client):
+601.     @app.get("/login")
+602.     def login():
+603.         flask.session["user_id"] = 1
+604.         flask.session.permanent = True
+605.         return ""
+606. 
+607.     @app.get("/ignored")
+608.     def ignored():
+609.         return ""
+610. 
+611.     rv = client.get("/login")
+612.     assert rv.headers["Vary"] == "Cookie"
+613.     rv = client.get("/ignored")
+614.     assert rv.headers["Vary"] == "Cookie"
+615. 
+616. 
+617. def test_flashes(app, req_ctx):
+618.     assert not flask.session.modified
+619.     flask.flash("Zap")
+620.     flask.session.modified = False
+621.     flask.flash("Zip")
+622.     assert flask.session.modified
+623.     assert list(flask.get_flashed_messages()) == ["Zap", "Zip"]
+624. 
+625. 
+626. def test_extended_flashing(app):
+627.     # Be sure app.testing=True below, else tests can fail silently.
+628.     #
+629.     # Specifically, if app.testing is not set to True, the AssertionErrors
+630.     # in the view functions will cause a 500 response to the test client
+631.     # instead of propagating exceptions.
+632. 
+633.     @app.route("/")
+634.     def index():
+635.         flask.flash("Hello World")
+636.         flask.flash("Hello World", "error")
+637.         flask.flash(Markup("<em>Testing</em>"), "warning")
+638.         return ""
+639. 
+640.     @app.route("/test/")
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py (lines 427-520)
+
+<details>
+<summary>94 lines</summary>
+
+```
+427.     def push(self) -> None:
+428.         """Push this context so that it is the active context. If this is a
+429.         request context, calls :meth:`match_request` to perform routing with
+430.         the context active.
+431. 
+432.         Typically, this is not used directly. Instead, use a ``with`` block
+433.         to manage the context.
+434. 
+435.         In some situations, such as streaming or testing, the context may be
+436.         pushed multiple times. It will only trigger matching and signals if it
+437.         is not currently pushed.
+438.         """
+439.         self._push_count += 1
+440. 
+441.         if self._cv_token is not None:
+442.             return
+443. 
+444.         self._cv_token = _cv_app.set(self)
+445.         appcontext_pushed.send(self.app, _async_wrapper=self.app.ensure_sync)
+446. 
+447.         if self._request is not None:
+448.             # Open the session at the moment that the request context is
+449.             # available, then run any registered session validators.
+450.             self._open_and_validate_session()
+451. 
+452.             # Match the request URL after loading the session, so that the
+453.             # session is available in custom URL converters.
+454.             if self.url_adapter is not None:
+455.                 self.match_request()
+456. 
+457.     def pop(self, exc: BaseException | None = None) -> None:
+458.         """Pop this context so that it is no longer the active context. Then
+459.         call teardown functions and signals.
+460. 
+461.         Typically, this is not used directly. Instead, use a ``with`` block
+462.         to manage the context.
+463. 
+464.         This context must currently be the active context, otherwise a
+465.         :exc:`RuntimeError` is raised. In some situations, such as streaming or
+466.         testing, the context may have been pushed multiple times. It will only
+467.         trigger cleanup once it has been popped as many times as it was pushed.
+468.         Until then, it will remain the active context.
+469. 
+470.         :param exc: An unhandled exception that was raised while the context was
+471.             active. Passed to teardown functions.
+472. 
+473.         .. versionchanged:: 0.9
+474.             Added the ``exc`` argument.
+475.         """
+476.         if self._cv_token is None:
+477.             raise RuntimeError(f"Cannot pop this context ({self!r}), it is not pushed.")
+478. 
+479.         ctx = _cv_app.get(None)
+480. 
+481.         if ctx is None or self._cv_token is None:
+482.             raise RuntimeError(
+483.                 f"Cannot pop this context ({self!r}), there is no active context."
+484.             )
+485. 
+486.         if ctx is not self:
+487.             raise RuntimeError(
+488.                 f"Cannot pop this context ({self!r}), it is not the active"
+489.                 f" context ({ctx!r})."
+490.             )
+491. 
+492.         self._push_count -= 1
+493. 
+494.         if self._push_count > 0:
+495.             return
+496. 
+497.         collect_errors = _CollectErrors()
+498. 
+499.         if self._request is not None:
+500.             with collect_errors:
+501.                 self.app.do_teardown_request(self, exc)
+502. 
+503.             with collect_errors:
+504.                 self._request.close()
+505. 
+506.         with collect_errors:
+507.             self.app.do_teardown_appcontext(self, exc)
+508. 
+509.         _cv_app.reset(self._cv_token)
+510.         self._cv_token = None
+511. 
+512.         with collect_errors:
+513.             appcontext_popped.send(self.app, _async_wrapper=self.app.ensure_sync)
+514. 
+515.         collect_errors.raise_any("Errors during context teardown")
+516. 
+517.     def __enter__(self) -> te.Self:
+518.         self.push()
+519.         return self
+520.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_open_and_validate_session\\(|_session_validators",
+  "path": "/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py:416:    def _open_and_validate_session(self) -> None:
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py:424:        for validator in self.app._session_validators:
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py:450:            self._open_and_validate_session()
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/app.py:342:        self._session_validators: list[
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/app.py:399:        self._session_validators.append(callback)
+```
+
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### 💬 Copilot
+
+I’ve narrowed it to session initialization during request-context setup; I’m capturing that in a focused repro next.
+
+---
+
+<sub>⏱️ 41s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Add File: /mnt/batch/tasks/workitems/adfv2-test_gen_rubric/job-1/77c71163-9d1d-4282-bfca-e4d4d5089f5a/wd/.copilot/session-state/cf346f7f-64d5-4b45-8064-882f10fa66cb/plan.md\n+1. Inspect the request/session lifecycle to identify why public responses gain `Vary: Cookie`.\n+2. Add a temporary focused regression test and confirm it fails in-container.\n+3. Patch the session-loading path so internal setup doesn't count as user session access.\n+4. Re-run the relevant Flask tests, then remove the temporary test and confirm the final diff only contains the bug fix.\n*** End Patch\n"
+```
+
+</details>
+
+```
+Added 1 file(s): /mnt/batch/tasks/workitems/adfv2-test_gen_rubric/job-1/77c71163-9d1d-4282-bfca-e4d4d5089f5a/wd/.copilot/session-state/cf346f7f-64d5-4b45-8064-882f10fa66cb/plan.md
+```
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/app.py.**
+
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/app.py (lines 320-420)
+
+<details>
+<summary>101 lines</summary>
+
+```
+320.         instance_relative_config: bool = False,
+321.         root_path: str | None = None,
+322.     ):
+323.         super().__init__(
+324.             import_name=import_name,
+325.             static_url_path=static_url_path,
+326.             static_folder=static_folder,
+327.             static_host=static_host,
+328.             host_matching=host_matching,
+329.             subdomain_matching=subdomain_matching,
+330.             template_folder=template_folder,
+331.             instance_path=instance_path,
+332.             instance_relative_config=instance_relative_config,
+333.             root_path=root_path,
+334.         )
+335. 
+336.         #: A list of session validator callbacks.  Validators are called
+337.         #: in registration order each time a session is loaded for a new
+338.         #: request.  Each callback receives ``(session, request)`` and may
+339.         #: inspect or modify the session (e.g. to invalidate expired data).
+340.         #:
+341.         #: .. versionadded:: 3.2
+342.         self._session_validators: list[
+343.             t.Callable[[SessionMixin, Request], None]
+344.         ] = []
+345. 
+346.         #: The Click command group for registering CLI commands for this
+347.         #: object. The commands are available from the ``flask`` command
+348.         #: once the application has been discovered and blueprints have
+349.         #: been registered.
+350.         self.cli = cli.AppGroup()
+351. 
+352.         # Set the name of the Click group in case someone wants to add
+353.         # the app's commands to another CLI tool.
+354.         self.cli.name = self.name
+355. 
+356.         # Add a static route using the provided static_url_path, static_host,
+357.         # and static_folder if there is a configured static_folder.
+358.         # Note we do this without checking if static_folder exists.
+359.         # For one, it might be created while the server is running (e.g. during
+360.         # development). Also, Google App Engine stores static files somewhere
+361.         if self.has_static_folder:
+362.             assert bool(static_host) == host_matching, (
+363.                 "Invalid static_host/host_matching combination"
+364.             )
+365.             # Use a weakref to avoid creating a reference cycle between the app
+366.             # and the view function (see #3761).
+367.             self_ref = weakref.ref(self)
+368.             self.add_url_rule(
+369.                 f"{self.static_url_path}/<path:filename>",
+370.                 endpoint="static",
+371.                 host=static_host,
+372.                 view_func=lambda **kw: self_ref().send_static_file(**kw),  # type: ignore
+373.             )
+374. 
+375.     def register_session_validator(
+376.         self,
+377.         callback: t.Callable[[SessionMixin, Request], None],
+378.     ) -> None:
+379.         """Register a callback that validates or transforms the session
+380.         each time it is loaded for a request.
+381. 
+382.         Validators run in registration order and receive the session
+383.         object and the current request.  They may modify the session
+384.         (e.g. clear expired data) but must not replace it.
+385. 
+386.         .. code-block:: python
+387. 
+388.             def check_session_age(session, request):
+389.                 import datetime
+390.                 ts = session.get("_login_ts")
+391.                 if ts and (datetime.datetime.now(datetime.timezone.utc)
+392.                            - datetime.datetime.fromisoformat(ts)).total_seconds() > 3600:
+393.                     session.clear()
+394. 
+395.             app.register_session_validator(check_session_age)
+396. 
+397.         .. versionadded:: 3.2
+398.         """
+399.         self._session_validators.append(callback)
+400. 
+401.     def get_send_file_max_age(self, filename: str | None) -> int | None:
+402.         """Used by :func:`send_file` to determine the ``max_age`` cache
+403.         value for a given file path if it wasn't passed.
+404. 
+405.         By default, this returns :data:`SEND_FILE_MAX_AGE_DEFAULT` from
+406.         the configuration of :data:`~flask.current_app`. This defaults
+407.         to ``None``, which tells the browser to use conditional requests
+408.         instead of a timed cache, which is usually preferable.
+409. 
+410.         Note this is a duplicate of the same method in the Flask
+411.         class.
+412. 
+413.         .. versionchanged:: 2.0
+414.             The default configuration is ``None`` instead of 12 hours.
+415. 
+416.         .. versionadded:: 0.9
+417.         """
+418.         value = self.config["SEND_FILE_MAX_AGE_DEFAULT"]
+419. 
+420.         if value is None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "session validator|validate_session|_session_validators|validator",
+  "path": "/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>10 lines</summary>
+
+```
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs/patterns/wtforms.rst:29:    from wtforms import Form, BooleanField, StringField, PasswordField, validators
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs/patterns/wtforms.rst:32:        username = StringField('Username', [validators.Length(min=4, max=25)])
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs/patterns/wtforms.rst:33:        email = StringField('Email Address', [validators.Length(min=6, max=35)])
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs/patterns/wtforms.rst:35:            validators.DataRequired(),
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs/patterns/wtforms.rst:36:            validators.EqualTo('confirm', message='Passwords must match')
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs/patterns/wtforms.rst:39:        accept_tos = BooleanField('I accept the TOS', [validators.DataRequired()])
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs/views.rst:253:            self.validator = generate_validator(model)
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs/views.rst:264:            errors = self.validator.validate(item, request.json)
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs/views.rst:284:            self.validator = generate_validator(model, create=True)
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/docs/views.rst:291:            errors = self.validator.validate(request.json)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 47s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "versionchanged:: 3\\.1\\.3|Vary: cookie|session validator",
+  "path": "/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:49:    including the global :data:`.session` proxy. A ``Vary: cookie`` header will
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/sessions.py:52:    .. versionchanged:: 3.1.3
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/helpers.py:80:    well so that the ``Vary: cookie`` header will be set. Do not modify the
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/app.py:336:        #: A list of session validator callbacks.  Validators are called
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py:171:    so that the ``Vary: cookie`` header will be set. Modifying ``session`` in
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py:417:        """Open the session and run any registered session validators.
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py:449:            # available, then run any registered session validators.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 5s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/conftest.py.**
+
+/tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/conftest.py
+
+<details>
+<summary>130 lines</summary>
+
+```
+1. import os
+2. import sys
+3. 
+4. import pytest
+5. from _pytest import monkeypatch
+6. 
+7. from flask import Flask
+8. from flask.globals import app_ctx as _app_ctx
+9. 
+10. 
+11. @pytest.fixture(scope="session", autouse=True)
+12. def _standard_os_environ():
+13.     """Set up ``os.environ`` at the start of the test session to have
+14.     standard values. Returns a list of operations that is used by
+15.     :func:`._reset_os_environ` after each test.
+16.     """
+17.     mp = monkeypatch.MonkeyPatch()
+18.     out = (
+19.         (os.environ, "FLASK_ENV_FILE", monkeypatch.notset),
+20.         (os.environ, "FLASK_APP", monkeypatch.notset),
+21.         (os.environ, "FLASK_DEBUG", monkeypatch.notset),
+22.         (os.environ, "FLASK_RUN_FROM_CLI", monkeypatch.notset),
+23.         (os.environ, "WERKZEUG_RUN_MAIN", monkeypatch.notset),
+24.     )
+25. 
+26.     for _, key, value in out:
+27.         if value is monkeypatch.notset:
+28.             mp.delenv(key, False)
+29.         else:
+30.             mp.setenv(key, value)
+31. 
+32.     yield out
+33.     mp.undo()
+34. 
+35. 
+36. @pytest.fixture(autouse=True)
+37. def _reset_os_environ(monkeypatch, _standard_os_environ):
+38.     """Reset ``os.environ`` to the standard environ after each test,
+39.     in case a test changed something without cleaning up.
+40.     """
+41.     monkeypatch._setitem.extend(_standard_os_environ)
+42. 
+43. 
+44. @pytest.fixture
+45. def app():
+46.     app = Flask("flask_test", root_path=os.path.dirname(__file__))
+47.     app.config.update(
+48.         TESTING=True,
+49.         SECRET_KEY="test key",
+50.     )
+51.     return app
+52. 
+53. 
+54. @pytest.fixture
+55. def app_ctx(app):
+56.     with app.app_context() as ctx:
+57.         yield ctx
+58. 
+59. 
+60. @pytest.fixture
+61. def req_ctx(app):
+62.     with app.test_request_context() as ctx:
+63.         yield ctx
+64. 
+65. 
+66. @pytest.fixture
+67. def client(app):
+68.     return app.test_client()
+69. 
+70. 
+71. @pytest.fixture
+72. def test_apps(monkeypatch):
+73.     monkeypatch.syspath_prepend(os.path.join(os.path.dirname(__file__), "test_apps"))
+74.     original_modules = set(sys.modules.keys())
+75. 
+76.     yield
+77. 
+78.     # Remove any imports cached during the test. Otherwise "import app"
+79.     # will work in the next test even though it's no longer on the path.
+80.     for key in sys.modules.keys() - original_modules:
+81.         sys.modules.pop(key)
+82. 
+83. 
+84. @pytest.fixture(autouse=True)
+85. def leak_detector():
+86.     """Fails if any app contexts are still pushed when a test ends. Pops all
+87.     contexts so subsequent tests are not affected.
+88.     """
+89.     yield
+90.     leaks = []
+91. 
+92.     while _app_ctx:
+93.         leaks.append(_app_ctx._get_current_object())
+94.         _app_ctx.pop()
+95. 
+96.     assert not leaks
+97. 
+98. 
+99. @pytest.fixture
+100. def modules_tmp_path(tmp_path, monkeypatch):
+101.     """A temporary directory added to sys.path."""
+102.     rv = tmp_path / "modules_tmp"
+103.     rv.mkdir()
+104.     monkeypatch.syspath_prepend(os.fspath(rv))
+105.     return rv
+106. 
+107. 
+108. @pytest.fixture
+109. def modules_tmp_path_prefix(modules_tmp_path, monkeypatch):
+110.     monkeypatch.setattr(sys, "prefix", os.fspath(modules_tmp_path))
+111.     return modules_tmp_path
+112. 
+113. 
+114. @pytest.fixture
+115. def site_packages(modules_tmp_path, monkeypatch):
+116.     """Create a fake site-packages."""
+117.     py_dir = f"python{sys.version_info.major}.{sys.version_info.minor}"
+118.     rv = modules_tmp_path / "lib" / py_dir / "site-packages"
+119.     rv.mkdir(parents=True)
+120.     monkeypatch.syspath_prepend(os.fspath(rv))
+121.     return rv
+122. 
+123. 
+124. @pytest.fixture
+125. def purge_module(request):
+126.     def inner(name):
+127.         request.addfinalizer(lambda: sys.modules.pop(name, None))
+128. 
+129.     return inner
+130.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 6s</sub>
+
+### ✅ `bash`
+
+**Run baseline session tests**
+
+$ docker exec bugbash-22c40b6c bash -lc 'cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs'
+
+<details>
+<summary>33 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 2 items
+
+tests/test_basic.py::test_session_accessed FAILED
+
+=================================== FAILURES ===================================
+____________________________ test_session_accessed _____________________________
+
+app = <Flask 'flask_test'>, client = <FlaskClient <Flask 'flask_test'>>
+
+    def test_session_accessed(app: flask.Flask, client: FlaskClient) -> None:
+        @app.post("/")
+        def do_set():
+            flask.session["value"] = flask.request.form["value"]
+            return "value set"
+    
+        @app.get("/")
+        def do_get():
+            return flask.session.get("value", "None")
+    
+        @app.get("/nothing")
+        def do_nothing() -> str:
+            return ""
+    
+        with client:
+            rv = client.get("/nothing")
+>           assert "cookie" not in rv.vary
+E           AssertionError: assert 'cookie' not in HeaderSet(['Cookie'])
+E            +  where HeaderSet(['Cookie']) = <WrapperTestResponse streamed [200 OK]>.vary
+
+tests/test_basic.py:250: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_basic.py::test_session_accessed - AssertionError: assert 'c...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.32s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 20s</sub>
+
+### 💬 Copilot
+
+The existing suite already exposes the regression; I’m adding a tiny standalone repro so the fix stays tightly targeted.
+
+---
+
+<sub>⏱️ 1m 20s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py\n@@\n def test_session_accessed(app: flask.Flask, client: FlaskClient) -> None:\n@@\n         assert not app_ctx._session.accessed\n         assert not app_ctx._session.modified\n \n \n+def test_session_unused_route_has_no_vary_header(app, client) -> None:\n+    @app.get(\"/\")\n+    def index() -> str:\n+        return \"Hello World\"\n+\n+    rv = client.get(\"/\")\n+    assert \"Vary\" not in rv.headers\n+\n+\n def test_session_path(app, client):\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/tests/test_basic.py
+```
+
+
+---
+
+<sub>⏱️ 1m 26s</sub>
+
+### ✅ `bash`
+
+**Run focused repro test**
+
+$ docker exec bugbash-22c40b6c bash -lc 'cd /repo && python3 -m pytest tests/test_basic.py::test_session_unused_route_has_no_vary_header -xvs'
+
+<details>
+<summary>25 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 1 item
+
+tests/test_basic.py::test_session_unused_route_has_no_vary_header FAILED
+
+=================================== FAILURES ===================================
+_________________ test_session_unused_route_has_no_vary_header _________________
+
+app = <Flask 'flask_test'>, client = <FlaskClient <Flask 'flask_test'>>
+
+    def test_session_unused_route_has_no_vary_header(app, client) -> None:
+        @app.get("/")
+        def index() -> str:
+            return "Hello World"
+    
+        rv = client.get("/")
+>       assert "Vary" not in rv.headers
+E       AssertionError: assert 'Vary' not in Headers([('Content-Type', 'text/html; charset=utf-8'), ('Content-Length', '11'), ('Vary', 'Cookie')])
+E        +  where Headers([('Content-Type', 'text/html; charset=utf-8'), ('Content-Length', '11'), ('Vary', 'Cookie')]) = <WrapperTestResponse streamed [200 OK]>.headers
+
+tests/test_basic.py:282: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_basic.py::test_session_unused_route_has_no_vary_header - As...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.29s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### 💬 Copilot
+
+I’ve got the root cause pinned down: request startup was counting as user session access. I’m correcting that path now.
+
+---
+
+<sub>⏱️ 1m 36s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py\n@@\n     def _open_and_validate_session(self) -> None:\n         \"\"\"Open the session and run any registered session validators.\n \n         Validators are invoked in registration order and receive the\n         live session and the current request.  They may inspect or\n         mutate session data (e.g. to enforce a timeout policy).\n         \"\"\"\n-        session = self.session\n+        # Load the session without treating internal setup as a user access.\n+        session = self._get_session()\n         for validator in self.app._session_validators:\n             validator(session, self._request)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo/src/flask/ctx.py
+```
+
+
+---
+
+<sub>⏱️ 1m 42s</sub>
+
+### ✅ `bash`
+
+**Run session regression tests**
+
+$ docker exec bugbash-22c40b6c bash -lc 'cd /repo && python3 -m pytest tests/test_basic.py::test_session_unused_route_has_no_vary_header tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie tests/test_basic.py::test_session_refresh_vary -xvs'
+
+<details>
+<summary>13 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 4 items
+
+tests/test_basic.py::test_session_unused_route_has_no_vary_header PASSED
+tests/test_basic.py::test_session_accessed PASSED
+tests/test_basic.py::test_session_vary_cookie PASSED
+tests/test_basic.py::test_session_refresh_vary PASSED
+
+============================== 4 passed in 0.06s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 53s</sub>
+
+### 💬 Copilot
+
+The regression is fixed; I’m cleaning out the temporary repro and confirming the real suite stays green.
+
+---
+
+<sub>⏱️ 1m 54s</sub>
+
+### ✅ `bash`
+
+**Revert temp test and run required checks**
+
+$ git checkout -- tests/test_basic.py && docker exec bugbash-22c40b6c bash -lc 'cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs'
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 2 items
+
+tests/test_basic.py::test_session_accessed PASSED
+tests/test_basic.py::test_session_vary_cookie PASSED
+
+============================== 2 passed in 0.23s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 2s</sub>
+
+### ✅ `bash`
+
+**Run full test suite**
+
+$ docker exec bugbash-22c40b6c bash -lc 'cd /repo && python3 -m pytest'
+
+<details>
+<summary>35 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0
+rootdir: /repo
+configfile: pyproject.toml
+testpaths: tests
+plugins: anyio-4.13.0
+collected 492 items
+
+tests/test_appctx.py ...............                                     [  3%]
+tests/test_async.py ........                                             [  4%]
+tests/test_basic.py .................................................... [ 15%]
+........................................................................ [ 29%]
+........                                                                 [ 31%]
+tests/test_blueprints.py ............................................... [ 41%]
+.............                                                            [ 43%]
+tests/test_cli.py ...................................................... [ 54%]
+....                                                                     [ 55%]
+tests/test_config.py ...s...............                                 [ 59%]
+tests/test_converters.py ..                                              [ 59%]
+tests/test_helpers.py ...................................                [ 66%]
+tests/test_instance_config.py .......                                    [ 68%]
+tests/test_json.py ...............................                       [ 74%]
+tests/test_json_tag.py ..............                                    [ 77%]
+tests/test_logging.py ......                                             [ 78%]
+tests/test_regression.py .                                               [ 78%]
+tests/test_reqctx.py ...........                                         [ 81%]
+tests/test_request.py ...                                                [ 81%]
+tests/test_session_interface.py .                                        [ 81%]
+tests/test_signals.py .......                                            [ 83%]
+tests/test_subclassing.py .                                              [ 83%]
+tests/test_templating.py ................................                [ 90%]
+tests/test_testing.py .........................                          [ 95%]
+tests/test_user_error_handler.py .........                               [ 96%]
+tests/test_views.py ...............                                      [100%]
+
+======================== 491 passed, 1 skipped in 2.20s ========================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 11s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo && git --no-pager diff
+
+<details>
+<summary>14 lines</summary>
+
+```diff
+diff --git a/src/flask/ctx.py b/src/flask/ctx.py
+index f31b260..8b1570d 100644
+--- a/src/flask/ctx.py
++++ b/src/flask/ctx.py
+@@ -420,7 +420,8 @@ class AppContext:
+         live session and the current request.  They may inspect or
+         mutate session data (e.g. to enforce a timeout policy).
+         """
+-        session = self.session
++        # Load the session without treating internal setup as a user access.
++        session = self._get_session()
+         for validator in self.app._session_validators:
+             validator(session, self._request)
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 2m 18s</sub>
+
+### 💬 Copilot
+
+**Fixed**: public responses no longer get `Vary: Cookie` just because Flask initialized the session during request setup. The patch in `src/flask/ctx.py` now loads the session for internal validation without marking it as user-accessed, so the header is only added when the request actually reads or writes session data.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
