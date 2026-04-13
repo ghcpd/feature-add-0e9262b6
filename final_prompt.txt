@@ -1,0 +1,65 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant code and tests, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo  (read & edit files here)
+- Docker container: bugbash-22c40b6c  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading to the latest Flask version, every single response from my app now includes a `Vary: Cookie` header, even on completely static or public pages that have nothing to do with sessions or login.
+
+I first noticed this because my CDN cache hit rate dropped dramatically overnight. After some investigation I found that every response—regardless of whether the endpoint touches the session or not—is coming back with `Vary: Cookie`. Previously, only routes that actually read or wrote session data would include that header.
+
+Here's a minimal example:
+
+```python
+from flask import Flask
+app = Flask(__name__)
+app.secret_key = 'dev'
+
+@app.get('/hello')
+def hello():
+    return 'Hello World'
+```
+
+If I run this and `curl -v http://localhost:5000/hello`, the response headers include `Vary: Cookie`. In the previous version, this route would NOT have a `Vary` header at all since it never accesses the session.
+
+This is a real problem for caching. `Vary: Cookie` tells proxies and CDNs that the response might differ based on the cookie, which effectively disables caching for every page, even fully public ones.
+
+I'm on Python 3.10, running on Ubuntu 22.04. I've tried with both the development server and gunicorn—same result. I thought maybe it was a WSGI middleware issue or something with my proxy config but I've stripped it down to the bare minimum Flask app shown above and the problem persists.
+
+Could this be related to some new session security feature? I noticed some mentions of session validation in the changelog but I'm not sure if that's connected. Maybe there's a new default configuration I need to opt out of?
+
+## Setup (if needed)
+```bash
+docker exec bugbash-22c40b6c bash -c "cd /repo && pip install -e ."
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-22c40b6c bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the local repo at /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Write a Verification Test**: Write a small focused test that reproduces the bug.
+   - The test should FAIL on the current code and PASS after your fix.
+   - Run the test to confirm it fails.
+4. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo.
+5. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-22c40b6c bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs"
+6. **Iterate** until all tests pass.
+7. **Remove Your Verification Test**: Revert ALL test changes.
+   Use `git checkout -- <test_file>` in /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo to revert each test file.
+8. **Final Patch**: Run `cd /tmp/bugbash_feature-add-0e9262b6_goldeneye_hzdjrzhb/repo && git diff` to output the final patch
+   (bug fix only, no test additions).
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- The verification test is for development only — remove it before the final patch.
+- Ensure ALL existing tests still pass.
